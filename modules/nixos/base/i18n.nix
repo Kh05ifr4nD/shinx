@@ -1,5 +1,4 @@
-{ ... }:
-{
-  i18n.defaultLocale = "zh_CN.UTF-8";
-  time.timeZone = "Asia/Shanghai";
+_: {
+  i18n.defaultLocale = "en_US.UTF-8";
+  time.timeZone = "America/New_York";
 }

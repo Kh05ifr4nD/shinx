@@ -1,8 +1,4 @@
-{
-  pkgs,
-  ...
-}:
-{
+{ ... }: {
   imports = [
     ./clipboard.nix
     ./qt.nix

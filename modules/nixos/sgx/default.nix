@@ -7,7 +7,6 @@
 }:
 with lib;
 let
-  inherit (flake) inputs;
   cfg = config.modules.sgx;
   userName = flake.config.user.name;
   sgxPswLocal = pkgs.callPackage ./psw { };

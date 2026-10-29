@@ -3,16 +3,13 @@
   inputs = {
     coolheaded = {
       inputs = {
-        bun2nix.inputs = {
-          flake-parts.follows = "flake-parts";
-          nixpkgs.follows = "nixpkgs";
-          systems.follows = "systems";
-          treefmt-nix.follows = "treefmt-nix";
-        };
-        flakeParts.follows = "flake-parts";
-        gitHooksNix.follows = "git-hooks-nix";
+        flakeParts.follows = "";
+        gitHooksNix.follows = "";
         nixpkgs.follows = "nixpkgs";
-        treefmtNix.follows = "treefmt-nix";
+        pyprojectBuildSystems.follows = "";
+        pyprojectNix.follows = "";
+        treefmtNix.follows = "";
+        uv2nix.follows = "";
       };
       url = "github:Kh05ifr4nD/coolheaded";
     };
@@ -24,9 +21,11 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
       url = "github:hercules-ci/flake-parts";
     };
-    flake-root.url = "github:srid/flake-root";
     git-hooks-nix = {
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs = {
+        flake-compat.follows = "";
+        nixpkgs.follows = "nixpkgs";
+      };
       url = "github:cachix/git-hooks.nix";
     };
     home-manager = {
@@ -75,7 +74,19 @@
       url = "github:nix-community/nix-vscode-extensions";
     };
     nixos-unified.url = "github:srid/nixos-unified";
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    omp = {
+      inputs = {
+        bun2nix.follows = "";
+        bun2nix-darwin-x64.follows = "";
+        crane.follows = "";
+        nix-bun.follows = "";
+        nixpkgs.follows = "nixpkgs";
+        nixpkgs-darwin-x64.follows = "";
+        rust-overlay.follows = "";
+      };
+      url = "github:can1357/oh-my-pi";
+    };
     sops-nix = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:Mic92/sops-nix";
@@ -87,9 +98,12 @@
     };
   };
   nixConfig = {
-    connect-timeout = 4;
+    http2 = false;
+    connect-timeout = 8;
     download-attempts = 4;
     extra-substituters = [
+      "https://mirrors.sjtug.sjtu.edu.cn/nix-channels/store"
+      "https://mirror.nju.edu.cn/nix-channels/store"
       "https://cache.numtide.com"
       "https://cache.thalheim.io"
       "https://nix-community.cachix.org"
@@ -100,18 +114,11 @@
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
     ];
     fallback = true;
-    stalled-download-timeout = 4;
-    substituters = [
-      "https://mirrors.sjtug.sjtu.edu.cn/nix-channels/store"
-      "https://mirror.nju.edu.cn/nix-channels/store"
-      "https://cache.nixos.org/"
-    ];
+    narinfo-cache-negative-ttl = 60;
+    stalled-download-timeout = 16;
   };
   outputs =
-    {
-      nixos-unified,
-      ...
-    }@inputs:
+    { nixos-unified, ... }@inputs:
     nixos-unified.lib.mkFlake {
       inherit inputs;
       root = ./.;

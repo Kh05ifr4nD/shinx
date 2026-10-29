@@ -54,72 +54,49 @@ in
       home.file = {
         ".hammerspoon/init.lua" = {
           text = ''
-            local watchedDevices = {}
-
             hs.autoLaunch(true)
 
-            local function pauseCurrentMedia()
-              hs.eventtap.event.newSystemKeyEvent("PLAY", true):post()
-              hs.eventtap.event.newSystemKeyEvent("PLAY", false):post()
+            local pause = [==[ObjC.import("Cocoa");
+            $.NSBundle.bundleWithPath("/System/Library/PrivateFrameworks/MediaRemote.framework").load;
+            ObjC.bindFunction("MRMediaRemoteSendCommand", ["bool", ["unsigned int", "void *"]]);
+            $.MRMediaRemoteSendCommand(1, $());]==]
+
+            local function defaultUID()
+              local d = hs.audiodevice.defaultOutputDevice()
+              return d and d:uid()
             end
 
-            local function watchDevice(device)
-              if device:jackConnected() == nil then
-                return
+            local last = defaultUID()
+
+            hs.audiodevice.watcher.setCallback(function()
+              if last and not hs.audiodevice.findDeviceByUID(last) then
+                hs.timer.doAfter(0.5, function() hs.osascript.javascript(pause) end)
               end
+              last = defaultUID()
+            end)
 
-              local watcher = device:watcherCallback(function(deviceUID, event)
-                if event ~= "jack" then
-                  return
-                end
-
-                local currentDevice = hs.audiodevice.findDeviceByUID(deviceUID)
-                if currentDevice and not currentDevice:jackConnected() then
-                  pauseCurrentMedia()
-                end
-              end)
-
-              if watcher then
-                watchedDevices[device:uid()] = watcher
-                watcher:watcherStart()
-              end
-            end
-
-            for _, device in ipairs(hs.audiodevice.allOutputDevices()) do
-              watchDevice(device)
-            end
+            hs.audiodevice.watcher.start()
           '';
         };
       };
-      imports = [
-        (flake.inputs.self + /configurations/home/base)
-      ]
-      ++ config.modules.home.imports;
+      imports = [ (flake.inputs.self + /configurations/home/base) ] ++ config.modules.home.imports;
     };
   };
 
   networking.hostName = config.modules.host.name;
+  networking.computerName = config.modules.host.name;
 
   nix.settings = {
     accept-flake-config = true;
     allowed-users = [ user.name ];
-    extra-substituters = [
+    substituters = lib.mkBefore [
+      "https://mirrors.sjtug.sjtu.edu.cn/nix-channels/store"
+      "https://mirror.nju.edu.cn/nix-channels/store"
       "https://cache.numtide.com"
       "https://cache.thalheim.io"
       "https://nix-community.cachix.org"
     ];
-    extra-trusted-public-keys = [
-      "cache.thalheim.io-1:R7msbosLEZKrxk/lKxf9BTjOOH7Ax3H0Qj0/6wiHOgc="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-    ];
-    substituters = lib.mkBefore [
-      "https://mirrors.sjtug.sjtu.edu.cn/nix-channels/store"
-      "https://mirror.nju.edu.cn/nix-channels/store"
-    ];
-    trusted-users = [
-      user.name
-    ];
+    trusted-users = [ user.name ];
     warn-dirty = true;
   };
 
@@ -207,7 +184,9 @@ in
           step = 30.0;
         };
         "io.tailscale.ipn.macos" = {
+          HideDockIcon = true;
           TailscaleStartOnLogin = true;
+          UseTailscaleDNSSettings = "never";
         };
       };
       NSGlobalDomain = {
@@ -249,10 +228,9 @@ in
         orientation = "bottom";
         persistent-apps = [
           { app = "/System/Applications/Apps.app"; }
-          { app = "/System/Applications/Calendar.app"; }
-          { app = "/Applications/Safari.app"; }
           { app = "/System/Applications/Utilities/Activity Monitor.app"; }
           { app = "/System/Applications/System Settings.app"; }
+          { app = "/Applications/Safari.app"; }
           { app = "/Applications/Ghostty.app"; }
           { app = "/Applications/Visual Studio Code.app"; }
           { app = "/Applications/ChatGPT.app"; }

@@ -1,10 +1,10 @@
-{ pkgs, ... }:
-{
+{ pkgs, ... }: {
   home.packages = with pkgs; [
     fastfetch
     file
     gh
     hyperfine
+    yubikey-manager
   ];
   programs = {
     btop = {

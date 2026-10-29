@@ -27,21 +27,19 @@ let
   proxyEnv = import ../../proxy-env.nix { inherit lib; };
 in
 {
-  imports = [
-    flake.inputs.nix-homebrew.darwinModules.nix-homebrew
-  ];
+  imports = [ flake.inputs.nix-homebrew.darwinModules.nix-homebrew ];
 
   homebrew = {
-    brews = [
-      "mas"
-    ];
+    brews = [ "mas" ];
     caskArgs.input_methoddir = "/Users/${user.name}/Library/Input Methods";
     casks = [
       "brewforge/chinese/gui-for-singbox"
       "stablyai/orca/orca"
       "chatgpt"
       # "cog-app"
+      "cuadriver"
       "cursor"
+      "devin-desktop"
       "donut"
       "ghostty"
       "hammerspoon"
@@ -49,7 +47,6 @@ in
       # "obs"
       "obsidian"
       "orbstack"
-      "paseo"
       "qq"
       "steam"
       "tencent-meeting"
@@ -57,6 +54,7 @@ in
       "visual-studio-code"
       "vlc"
       "wetype"
+      "yubico-authenticator"
       # "zen"
       "zotero"
     ];
@@ -71,6 +69,7 @@ in
       "OneDrive" = 823766827;
       "Tailscale" = 1475387142;
       "WeChat" = 836500024;
+      "Windows App" = 1295203466;
     };
     onActivation = {
       autoUpdate = false;

@@ -1,4 +1,1 @@
-{ ... }:
-{
-  qt.enable = true;
-}
+_: { qt.enable = true; }

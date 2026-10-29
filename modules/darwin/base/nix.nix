@@ -4,12 +4,12 @@
       automatic = true;
       interval = [
         {
-          Hour = 3;
-          Minute = 15;
+          Hour = 2;
+          Minute = 19;
           Weekday = 7;
         }
       ];
-      options = "--delete-older-than 14d";
+      options = "--delete-older-than 7d";
     };
 
     optimise = {
@@ -24,14 +24,14 @@
     };
 
     settings = {
-      connect-timeout = 4;
+      http2 = false;
+      connect-timeout = 8;
       download-attempts = 4;
       fallback = true;
-      keep-derivations = true;
-      keep-outputs = true;
-      max-free = 68719476736;
-      min-free = 34359738368;
-      stalled-download-timeout = 4;
+      keep-derivations = false;
+      keep-outputs = false;
+      narinfo-cache-negative-ttl = 60;
+      stalled-download-timeout = 16;
     };
   };
 }

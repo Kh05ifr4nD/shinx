@@ -1,14 +1,4 @@
-{
-  flake,
-  lib,
-  pkgs,
-  config,
-  ...
-}:
-let
-  inherit (flake.config) user;
-in
-{
+{ pkgs, ... }: {
   imports = [ ../nix-ld/desktop.nix ];
   xdg.portal = {
     enable = true;

@@ -19,6 +19,11 @@ in
 
   imports = with builtins; map (f: ./${f}) (filter (f: f != "default.nix") (attrNames (readDir ./.)));
   nix = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    settings = {
+      http2 = false;
+      connect-timeout = 8;
+      stalled-download-timeout = 16;
+    };
     extraOptions = ''
       !include /run/secrets/rendered/nix/access-tokens.conf
     '';

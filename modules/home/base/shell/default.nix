@@ -34,7 +34,6 @@ in
       enableNushellIntegration = true;
     };
     nushell = {
-      configDir = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin "Library/Application Support/nushell";
       configFile.source = ./nushell/config.nu;
       enable = true;
       envFile.source = ./nushell/env.nu;
@@ -42,6 +41,7 @@ in
       extraEnv = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
         $env.PATH = ${lib.hm.nushell.toNushell { } darwinPath}
       '';
+      loadSessionVariables = true;
       loginFile.source = ./nushell/login.nu;
       shellAliases = {
         cd = "z";

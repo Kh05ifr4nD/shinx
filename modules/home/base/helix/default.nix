@@ -1,5 +1,4 @@
-{ ... }:
-{
+_: {
   programs = {
     helix = with builtins; {
       defaultEditor = true;

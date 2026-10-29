@@ -12,13 +12,11 @@ scheduledtasksView: grid
 windowStartState: 0
 webviewGpuPolicy: 1
 contentProtection: false
-width: 1216
-height: 887
 exitOnClose: false
 closeKernelOnExit: true
 autoSetSystemProxy: true
-autoSetSystemDNS: true
-requestProxyMode: none
+autoSetSystemDNS: false
+requestProxyMode: system
 customProxy: ""
 proxyBypassList: "*.local;169.254/16;*.apple.com;*.icloud.com;*.apple-cloudkit.com;*.cdn-apple.com"
 systemProxyServices:
@@ -26,9 +24,9 @@ systemProxyServices:
 systemProxyDNS: ""
 systemDefaultDNS: ""
 autoStartKernel: true
-autoRestartKernel: false
+autoRestartKernel: true
 userAgent: ""
-startupDelay: 30
+startupDelay: 0
 connections:
   visibility:
     metadata.type: true
@@ -58,8 +56,7 @@ connections:
     - start
 kernel:
   realMemoryUsage: true
-  branch: main
-  profile: ID_acebgp01
+  branch: alpha
   autoClose: true
   unAvailable: true
   cardMode: true
@@ -70,24 +67,6 @@ kernel:
   concurrencyLimit: 20
   controllerCloseMode: all
   controllerSensitivity: 2
-  main:
-    env: {}
-    args:
-      - run
-      - --disable-color
-      - -c
-      - $APP_BASE_PATH/$CORE_BASE_PATH/config.json
-      - -D
-      - $APP_BASE_PATH/$CORE_BASE_PATH
-  alpha:
-    env: {}
-    args:
-      - run
-      - --disable-color
-      - -c
-      - $APP_BASE_PATH/$CORE_BASE_PATH/config.json
-      - -D
-      - $APP_BASE_PATH/$CORE_BASE_PATH
 plugins:
   sources:
     - enable: true
@@ -97,7 +76,6 @@ plugins:
       name: GUI.for.SingBox
       url: https://raw.githubusercontent.com/GUI-for-Cores/Plugin-Hub/main/plugins/gfs.json
 pluginSettings: {}
-githubApiToken: ""
 githubDownloadAcceleration: false
 githubDownloadMirror: ""
 multipleInstance: false

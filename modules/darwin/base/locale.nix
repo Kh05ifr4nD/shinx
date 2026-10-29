@@ -1,5 +1,5 @@
 {
-  time.timeZone = "Asia/Hong_Kong";
+  time.timeZone = "America/New_York";
 
   system.defaults = {
     NSGlobalDomain = {
@@ -25,12 +25,8 @@
         "3" = "HH:mm:ss z";
         "4" = "HH:mm:ss zzzz";
       };
-      AppleLanguages = [
-        "zh-Hans-CN"
-        "en-US"
-        "zh-Hant-HK"
-      ];
-      AppleLocale = "zh_HK@currency=HKD";
+      AppleLanguages = [ "en-US" ];
+      AppleLocale = "en_US@currency=USD";
     };
 
     menuExtraClock = {

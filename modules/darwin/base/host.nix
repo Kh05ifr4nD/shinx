@@ -1,11 +1,8 @@
-{ config, lib, ... }:
-{
+{ config, lib, ... }: {
   options.modules.host = {
     arch = lib.mkOption {
       description = "Host platform for nixpkgs.hostPlatform";
-      type = lib.types.enum [
-        "aarch64-darwin"
-      ];
+      type = lib.types.enum [ "aarch64-darwin" ];
     };
     name = lib.mkOption {
       description = "Hostname for this machine";

@@ -8,7 +8,8 @@
 /.env
 /.env.*
 /.idea/
+/.omo/
 /.pre-commit-config.yaml
-/keys.txt
+
 result
 result-*

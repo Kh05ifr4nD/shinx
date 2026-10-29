@@ -1,14 +1,9 @@
-{ pkgs, ... }:
-let
-  simsun = pkgs.runCommandLocal "simsun-font" { } ''
-    install -Dm644 ${./simsun.ttc} $out/share/fonts/truetype/simsun.ttc
-  '';
-in
-{
+{ flake, pkgs, ... }: {
   fonts.packages = with pkgs; [
+    flake.inputs.coolheaded.packages.${stdenv.hostPlatform.system}.harmonyOs-sans
     lxgw-wenkai
+    lxgw-wenkai-screen
     maple-mono.NF-CN-unhinted
-    simsun
     source-han-serif
   ];
 }

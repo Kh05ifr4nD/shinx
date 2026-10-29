@@ -8,7 +8,6 @@
 let
   inherit (flake.config) user;
   inherit (lib)
-    mkEnableOption
     mkIf
     mkOption
     types
@@ -21,8 +20,8 @@ let
     useDHCP = false;
     ipv4.addresses = [
       {
-        address = v.address;
-        prefixLength = v.prefixLength;
+        inherit (v) address;
+        inherit (v) prefixLength;
       }
     ];
   }) (cfg.interfaces or { });
@@ -51,21 +50,18 @@ in
     };
     interfaces = mkOption {
       type = types.attrsOf (
-        types.submodule (
-          { ... }:
-          {
-            options = {
-              address = mkOption {
-                type = types.str;
-                description = "IPv4 address";
-              };
-              prefixLength = mkOption {
-                type = types.int;
-                description = "CIDR prefix length";
-              };
+        types.submodule (_: {
+          options = {
+            address = mkOption {
+              type = types.str;
+              description = "IPv4 address";
             };
-          }
-        )
+            prefixLength = mkOption {
+              type = types.int;
+              description = "CIDR prefix length";
+            };
+          };
+        })
       );
       default = { };
       description = "Static IPv4 interface definitions. If non-empty, DHCP is disabled and networkd is used.";
@@ -83,9 +79,7 @@ in
   };
 
   config = mkMerge [
-    {
-      networking.firewall.enable = true;
-    }
+    { networking.firewall.enable = true; }
 
     # DHCP via NetworkManager by default when no static interfaces are defined
     (mkIf (!hasStatic && cfg.backend == "networkmanager") {

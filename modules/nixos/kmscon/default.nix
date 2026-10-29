@@ -7,7 +7,7 @@
 
 let
   kmsconTty = "tty1";
-  locale = config.i18n.defaultLocale or "zh_CN.UTF-8";
+  locale = config.i18n.defaultLocale or "en_US.UTF-8";
 in
 {
   console = {
@@ -20,9 +20,7 @@ in
       font-name = "Maple Mono NF CN";
       font-size = 18;
     }
-    // lib.optionalAttrs config.hardware.graphics.enable {
-      hwaccel = true;
-    };
+    // lib.optionalAttrs config.hardware.graphics.enable { hwaccel = true; };
     extraOptions = "--xkb-layout=us";
   };
 

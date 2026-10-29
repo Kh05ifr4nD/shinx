@@ -8,7 +8,6 @@
 
 let
   inherit (flake) inputs;
-  inherit (inputs) self;
 in
 {
   environment = {
@@ -25,9 +24,7 @@ in
   imports =
     with builtins;
     map (f: ./${f}) (filter (f: f != "default.nix") (attrNames (readDir ./.)))
-    ++ (with inputs; [
-      nix-ld.nixosModules.nix-ld
-    ]);
+    ++ (with inputs; [ nix-ld.nixosModules.nix-ld ]);
   networking.hostName = config.modules.host.name;
   nixpkgs.hostPlatform = config.modules.host.arch;
   programs.nix-ld = {

@@ -1,29 +1,27 @@
-{ ... }:
 {
-  perSystem =
-    { pkgs, ... }:
-    {
-      treefmt.config = {
-        projectRootFile = "flake.nix";
-        settings.global.excludes = [
-          ".devenv/**"
-          ".direnv/**"
-          ".DS_Store"
-          ".git/**"
-          ".idea/**"
-          "**/.git-*/**"
-          "**/*.log"
-          "result*"
-        ];
-        programs = {
-          just.enable = true;
-          nixfmt = {
-            enable = true;
-            package = pkgs.nixfmt;
-          };
-          shellcheck.enable = true;
-          taplo.enable = true;
+  perSystem = { pkgs, ... }: {
+    treefmt = {
+      flakeCheck = false;
+      programs = {
+        deadnix.enable = true;
+        just.enable = true;
+        nixfmt = {
+          enable = true;
+          strict = true;
         };
+        shfmt.enable = true;
+        statix.enable = true;
+      };
+      projectRootFile = "flake.nix";
+      settings.formatter.tombi = {
+        command = pkgs.lib.getExe pkgs.tombi;
+        includes = [ "*.toml" ];
+        options = [
+          "format"
+          "--offline"
+          "--quiet"
+        ];
       };
     };
+  };
 }

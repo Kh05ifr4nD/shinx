@@ -11,8 +11,6 @@ let
     .vscode-marketplace-release;
   marketplaceUniversal =
     flake.inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system}.vscode-marketplace-universal;
-  openVsxUniversal =
-    flake.inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system}.open-vsx-universal;
 
   sortedAttrs =
     attrs:
@@ -29,7 +27,6 @@ let
       aaron-bond.better-comments
       adpyke.codesnap
       arrterian.nix-env-selector
-      christian-kohler.path-intellisense
       cuelangorg.vscode-cue
       dotjoshjohnson.xml
       evgeniypeshkov.syntax-highlighter
@@ -51,7 +48,6 @@ let
       redhat.vscode-xml
       redhat.vscode-yaml
       robbowen.synthwave-vscode
-      shardulm94.trailing-spaces
       streetsidesoftware.code-spell-checker
       tamasfe.even-better-toml
       thenuprojectcontributors.vscode-nushell-lang
@@ -60,10 +56,7 @@ let
       yzhang.markdown-all-in-one
       zh9528.file-size
     ]
-    ++ [
-      marketplaceUniversal.katsute.code-background
-      pkgs.vscode-extensions.ms-ceintl.vscode-language-pack-zh-hans
-    ];
+    ++ [ marketplaceUniversal.katsute.code-background ];
 
   baseCommonUserSettings = {
     "[xml]" = {
@@ -124,15 +117,8 @@ let
     }
   );
 
-  cppUserSettings = sortedAttrs {
-    "lldb.suppressUpdateNotifications" = true;
-  };
-
   rustUserSettings = sortedAttrs {
-    "rust-analyzer.assist.emitMustUse" = true;
     "rust-analyzer.check.command" = "clippy";
-    "rust-analyzer.completion.fullFunctionSignatures.enable" = true;
-    "rust-analyzer.completion.termSearch.enable" = true;
     "rust-analyzer.diagnostics.styleLints.enable" = true;
     "rust-analyzer.imports.preferNoStd" = true;
     "rust-analyzer.inlayHints.closureCaptureHints.enable" = true;
@@ -155,18 +141,21 @@ let
     "rust-analyzer.semanticHighlighting.punctuation.separate.macro.bang" = true;
     "rust-analyzer.semanticHighlighting.punctuation.specialization.enable" = true;
     "rust-analyzer.showSyntaxTree" = true;
-    "rust-analyzer.testExplorer" = true;
     "rust-analyzer.workspace.symbol.search.kind" = "all_symbols";
   };
 
   texUserSettings = sortedAttrs {
     "latex-workshop.formatting.latex" = "latexindent";
+    "latex-workshop.view.pdf.viewer" = "tab";
+    "workbench.editorAssociations" = {
+      "*.pdf" = "latex-workshop-pdf-hook";
+      "*.PDF" = "latex-workshop-pdf-hook";
+    };
   };
 
   managedSettingKeys = lib.sort (a: b: a < b) (
     lib.unique (
       builtins.attrNames baseCommonUserSettings
-      ++ builtins.attrNames cppUserSettings
       ++ builtins.attrNames rustUserSettings
       ++ builtins.attrNames texUserSettings
       ++ [
@@ -177,19 +166,12 @@ let
     )
   );
 
-  cppExtensions =
-    with marketplace;
-    [
-      jeff-hykin.better-cpp-syntax
-      llvm-vs-code-extensions.vscode-clangd
-      ms-vscode.cmake-tools
-    ]
-    ++ [
-      openVsxUniversal.vadimcn.vscode-lldb
-    ];
+  cppExtensions = with marketplace; [
+    jeff-hykin.better-cpp-syntax
+    llvm-vs-code-extensions.vscode-clangd
+  ];
 
   rustExtensions = with marketplace; [
-    lorenzopirro.rust-flash-snippets
     rust-lang.rust-analyzer
     sunshaoce.risc-v
   ];
@@ -203,7 +185,7 @@ in
   home.file.".vscode/argv.json".text =
     builtins.toJSON {
       "enable-crash-reporter" = false;
-      locale = "zh-cn";
+      locale = "en";
     }
     + "\n";
 
@@ -215,7 +197,7 @@ in
     profiles = {
       "C++" = {
         extensions = commonExtensions ++ cppExtensions;
-        userSettings = commonUserSettings // cppUserSettings;
+        userSettings = commonUserSettings;
       };
 
       Rust = {

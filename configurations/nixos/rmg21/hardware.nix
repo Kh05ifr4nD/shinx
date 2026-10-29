@@ -1,15 +1,7 @@
-{
-  config,
-  lib,
-  modulesPath,
-  pkgs,
-  ...
-}:
+{ modulesPath, pkgs, ... }:
 
 {
-  imports = [
-    (modulesPath + "/installer/scan/not-detected.nix")
-  ];
+  imports = [ (modulesPath + "/installer/scan/not-detected.nix") ];
   boot = {
     extraModulePackages = [ ];
     initrd = {

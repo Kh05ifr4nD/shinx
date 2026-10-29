@@ -1,7 +1,7 @@
-"$schema" = 'https://starship.rs/config-schema.json'
+"$schema" = "https://starship.rs/config-schema.json"
 
 # add_newline = true
-continuation_prompt = '▶▶ '
+continuation_prompt = "▶▶ "
 format = """
 [╭─](purple) $os[<](bold red)$shlvl$username$hostname[>](bold red) $battery $memory_usage $all[╰─](purple) $time $directory $character
 """
@@ -31,7 +31,7 @@ truncate_to_repo = true
 format = '\[[$path]($style)[$read_only]($read_only_style)\]'
 
 [memory_usage]
-symbol = '💿'
+symbol = "💿"
 format = "$symbol [${ram_pct}(|${swap_pct})]($style)"
 threshold = -1
 style = "dimmed bright-cyan"
@@ -47,11 +47,11 @@ disabled = false
 [shlvl]
 disabled = false
 threshold = 2
-symbol = '↕'
+symbol = "↕"
 
 [sudo]
-style = 'bold green'
-symbol = '👩‍💻 '
+style = "bold green"
+symbol = "👩‍💻 "
 disabled = false
 
 [time]
@@ -69,6 +69,6 @@ show_always = true
 
 [hostname]
 ssh_only = false
-format = '[@](bold blink purple)[$hostname](bold yellow)'
+format = "[@](bold blink purple)[$hostname](bold yellow)"
 trim_at = "."
 disabled = false

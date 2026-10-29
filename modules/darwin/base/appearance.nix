@@ -1,6 +1,7 @@
 {
   system.defaults = {
     CustomUserPreferences.NSGlobalDomain = {
+      AppleActionOnDoubleClick = "Fill";
       AppleAccentColor = 5;
       AppleReduceDesktopTinting = false;
     };
@@ -12,5 +13,7 @@
       AppleShowScrollBars = "Automatic";
       NSTableViewDefaultSizeMode = 2;
     };
+
+    WindowManager.EnableTiledWindowMargins = false;
   };
 }

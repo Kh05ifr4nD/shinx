@@ -22,6 +22,7 @@ in
       quit-after-last-window-closed = true;
       shell-integration = "nushell";
       shell-integration-features = "ssh-env,ssh-terminfo";
+      theme = "Night Owl";
       window-save-state = "always";
     };
   };

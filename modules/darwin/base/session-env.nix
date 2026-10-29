@@ -7,8 +7,10 @@
 
 let
   inherit (flake.config) user;
-  codexHome = "${config.home-manager.users.${user.name}.home.homeDirectory}/.codex";
   networkProxyEnv = import ../../proxy-env.nix { inherit lib; };
+  guiSessionVariables = lib.filterAttrs (
+    _: value: value != null && !lib.hasInfix "$" value
+  ) config.home-manager.users.${user.name}.home.sessionVariables;
   guiSessionPath = lib.concatStringsSep ":" [
     "/etc/profiles/per-user/${user.name}/bin"
     "/run/current-system/sw/bin"
@@ -22,8 +24,7 @@ let
   ];
 in
 {
-  launchd.user.envVariables = networkProxyEnv // {
-    CODEX_HOME = codexHome;
+  launchd.user.envVariables = guiSessionVariables // {
     PATH = guiSessionPath;
   };
   nix.envVars = networkProxyEnv;

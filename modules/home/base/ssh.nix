@@ -1,14 +1,20 @@
-{
-  osConfig,
-  ...
-}:
+{ lib, osConfig, ... }:
 let
   hostName = osConfig.modules.host.name;
+  hostKey = osConfig.sops.secrets."ssh/aa3448Key".path or "~/.ssh/id_ed25519_${hostName}";
+  secretHosts = osConfig.sops.templates."ssh/hosts.conf".path or null;
+  knownHostsSettings = {
+    GlobalKnownHostsFile = "none";
+    StrictHostKeyChecking = true;
+    UpdateHostKeys = false;
+    UserKnownHostsFile = "~/.ssh/known_hosts.d/default";
+  };
 in
 {
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
+    includes = lib.optional (secretHosts != null) secretHosts;
     settings = {
       "*" = {
         AddKeysToAgent = "yes";
@@ -20,23 +26,57 @@ in
         ServerAliveCountMax = 3;
         ServerAliveInterval = 0;
       };
-      "github.com" = {
-        HostName = "github.com";
-        IdentitiesOnly = true;
-        IdentityFile = [ "/run/secrets/ssh/githubPrivateKey" ];
-        User = "git";
-      };
-      "tdx" = {
+      "csv" = knownHostsSettings // {
+        HostKeyAlias = "csv";
         ControlMaster = "no";
         ControlPath = "none";
         ControlPersist = "no";
-        HostName = "100.126.161.111";
         IdentitiesOnly = true;
-        IdentityFile = [ "~/.ssh/id_ed25519_${hostName}" ];
+        IdentityFile = [ hostKey ];
+        PasswordAuthentication = "no";
+        Port = 2512;
+        PreferredAuthentications = "publickey";
+        User = "meandssh";
+      };
+      "github.com" = knownHostsSettings // {
+        HostKeyAlias = "github.com";
+        HostName = "github.com";
+        IdentitiesOnly = true;
+        IdentityFile = [ "/run/secrets/ssh/aa3448Key" ];
+        User = "git";
+      };
+      "sev" = knownHostsSettings // {
+        HostKeyAlias = "sev";
+        ControlMaster = "no";
+        ControlPath = "none";
+        ControlPersist = "no";
+        IdentitiesOnly = true;
+        IdentityFile = [ hostKey ];
+        PasswordAuthentication = "no";
+        Port = 22326;
+        PreferredAuthentications = "publickey";
+        User = "meandssh";
+      };
+      "tdx" = knownHostsSettings // {
+        HostKeyAlias = "tdx";
+        ControlMaster = "no";
+        ControlPath = "none";
+        ControlPersist = "no";
+        IdentitiesOnly = true;
+        IdentityFile = [ hostKey ];
         PasswordAuthentication = "no";
         Port = 32226;
         PreferredAuthentications = "publickey";
-        User = "ryh";
+        User = "meandssh";
+      };
+      "xdsec" = knownHostsSettings // {
+        HostKeyAlias = "xdsec";
+        IdentitiesOnly = true;
+        IdentityFile = [ "~/.ssh/id_ed25519_xdsec" ];
+        PasswordAuthentication = "no";
+        Port = 17856;
+        PreferredAuthentications = "publickey";
+        User = "xdsec";
       };
     };
   };

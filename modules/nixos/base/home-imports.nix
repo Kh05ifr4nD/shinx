@@ -1,5 +1,4 @@
-{ lib, ... }:
-{
+{ lib, ... }: {
   options.modules.home.imports = lib.mkOption {
     type = lib.types.listOf lib.types.anything;
     default = [ ];

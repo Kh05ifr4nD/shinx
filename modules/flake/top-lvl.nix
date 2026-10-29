@@ -35,112 +35,59 @@ let
     else
       { };
 
-  specialArgsFor = rec {
-    common = {
-      flake = {
-        inherit config inputs self;
-      };
-    };
-    darwin = common;
-    nixos = common;
+  specialArgs.flake = { inherit config inputs self; };
+
+  homeModuleCommon = { config, pkgs, ... }: {
+    home.homeDirectory = lib.mkDefault "/${
+      if pkgs.stdenv.hostPlatform.isDarwin then "Users" else "home"
+    }/${config.home.username}";
+    home.sessionPath = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
+      "/etc/profiles/per-user/$USER/bin"
+      "/nix/var/nix/profiles/system/sw/bin"
+      "/usr/local/bin"
+    ];
   };
 
-  homeModuleCommon =
-    { config, pkgs, ... }:
-    {
-      home.homeDirectory = lib.mkDefault "/${
-        if pkgs.stdenv.hostPlatform.isDarwin then "Users" else "home"
-      }/${config.home.username}";
-      home.sessionPath = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
-        "/etc/profiles/per-user/$USER/bin"
-        "/nix/var/nix/profiles/system/sw/bin"
-        "/usr/local/bin"
-      ];
-    };
+  nixSettings.nix.settings.experimental-features = lib.mkDefault [
+    "nix-command"
+    "flakes"
+  ];
 
-  nixosModules = rec {
-    common =
-      { lib, ... }:
-      {
-        nix.settings = {
-          experimental-features = lib.mkDefault "nix-command flakes";
-        };
-      };
-
+  homeManagerModule = hmModule: {
+    imports = [ hmModule ];
     home-manager = {
-      imports = [
-        inputs.home-manager.nixosModules.home-manager
-        {
-          home-manager = {
-            extraSpecialArgs = specialArgsFor.nixos;
-            sharedModules = [ homeModuleCommon ];
-            useGlobalPkgs = true;
-            useUserPackages = true;
-          };
-        }
-      ];
+      extraSpecialArgs = specialArgs;
+      sharedModules = [ homeModuleCommon ];
+      useGlobalPkgs = true;
+      useUserPackages = true;
     };
   };
 
-  darwinModules = rec {
-    common =
-      { lib, ... }:
-      {
-        nix.settings = {
-          experimental-features = lib.mkDefault "nix-command flakes";
-        };
-      };
-
-    home-manager = {
-      imports = [
-        inputs.home-manager.darwinModules.home-manager
-        {
-          home-manager = {
-            extraSpecialArgs = specialArgsFor.darwin;
-            sharedModules = [ homeModuleCommon ];
-            useGlobalPkgs = true;
-            useUserPackages = true;
-          };
-        }
-      ];
-    };
-  };
-
-  mkLinuxSystem =
+  mkSystem =
+    build: hmModule:
     {
       home-manager ? false,
     }:
     mod:
-    inputs.nixpkgs.lib.nixosSystem {
-      specialArgs = specialArgsFor.nixos;
+    build {
+      inherit specialArgs;
       modules = [
         "${inputs.nixos-unified}/nix/modules/configurations"
-        nixosModules.common
+        nixSettings
         mod
       ]
-      ++ lib.optional home-manager nixosModules.home-manager;
+      ++ lib.optional home-manager (homeManagerModule hmModule);
     };
 
-  mkDarwinSystem =
-    {
-      home-manager ? false,
-    }:
-    mod:
-    inputs.nix-darwin.lib.darwinSystem {
-      specialArgs = specialArgsFor.darwin;
-      modules = [
-        "${inputs.nixos-unified}/nix/modules/configurations"
-        darwinModules.common
-        mod
-      ]
-      ++ lib.optional home-manager darwinModules.home-manager;
-    };
+  mkLinuxSystem = mkSystem inputs.nixpkgs.lib.nixosSystem inputs.home-manager.nixosModules.home-manager;
+
+  mkDarwinSystem = mkSystem inputs.nix-darwin.lib.darwinSystem inputs.home-manager.darwinModules.home-manager;
 
   mkHomeConfiguration =
     pkgs: mod:
     inputs.home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
-      extraSpecialArgs = specialArgsFor.common;
+      extraSpecialArgs = specialArgs;
       modules = [
         homeModuleCommon
         mod
@@ -149,35 +96,34 @@ let
 in
 {
   imports = with inputs; [
-    flake-root.flakeModule
     git-hooks-nix.flakeModule
     treefmt-nix.flakeModule
   ];
 
   flake = {
-    darwinConfigurations = forAllNixFiles "${self}/configurations/darwin" (
-      fn: mkDarwinSystem { home-manager = true; } fn
-    );
+    darwinConfigurations = forAllNixFiles "${self}/configurations/darwin" (mkDarwinSystem {
+      home-manager = true;
+    });
 
-    darwinModules = forAllNixFiles "${self}/modules/darwin" (fn: fn);
+    darwinModules = forAllNixFiles "${self}/modules/darwin" lib.id;
 
     lib.shinx = {
       inherit
         mkDarwinSystem
         mkHomeConfiguration
         mkLinuxSystem
-        specialArgsFor
+        specialArgs
         ;
-      homeModules = forAllNixFiles "${self}/modules/home" (fn: fn);
+      homeModules = forAllNixFiles "${self}/modules/home" lib.id;
     };
 
-    nixosConfigurations = forAllNixFiles "${self}/configurations/nixos" (
-      fn: mkLinuxSystem { home-manager = true; } fn
-    );
+    nixosConfigurations = forAllNixFiles "${self}/configurations/nixos" (mkLinuxSystem {
+      home-manager = true;
+    });
 
-    nixosModules = forAllNixFiles "${self}/modules/nixos" (fn: fn);
+    nixosModules = forAllNixFiles "${self}/modules/nixos" lib.id;
 
-    overlays = forAllNixFiles "${self}/overlays" (fn: import fn specialArgsFor.common);
+    overlays = forAllNixFiles "${self}/overlays" (fn: import fn specialArgs);
   };
 
   perSystem =
@@ -215,7 +161,7 @@ in
     in
     {
       legacyPackages.homeConfigurations = forAllNixFiles "${self}/configurations/home" (
-        fn: mkHomeConfiguration pkgs fn
+        mkHomeConfiguration pkgs
       );
 
       packages =

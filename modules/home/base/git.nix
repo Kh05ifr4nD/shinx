@@ -41,7 +41,7 @@ in
         pull.rebase = true;
         push.autoSetupRemote = true;
         user = {
-          email = user.email;
+          inherit (user) email;
           name = user.git-name;
         };
       }

@@ -1,5 +1,4 @@
-{ lib, config, ... }:
-with lib;
+{ lib, config, ... }: with lib;
 {
   options.modules.host = {
     name = mkOption {
