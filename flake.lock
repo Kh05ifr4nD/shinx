@@ -64,11 +64,11 @@
         "uv2nix": []
       },
       "locked": {
-        "lastModified": 1793251915,
-        "narHash": "sha256-7s2MWVJNEbnkcrzqx0L8+40WLDWPFX/q7ispJa582gs=",
+        "lastModified": 1795356082,
+        "narHash": "sha256-n+d7pKYiM/xY0HMFe1AMbPl3ByojTubvM8kwrZ71xeI=",
         "owner": "Kh05ifr4nD",
         "repo": "coolheaded",
-        "rev": "5840a00915f4e11f8794f9cc4e0cf6ba848acbc6",
+        "rev": "66b137cb1c51ee6c4f422277b58d395535a31c58",
         "type": "github"
       },
       "original": {
