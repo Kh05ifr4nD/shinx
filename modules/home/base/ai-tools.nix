@@ -13,14 +13,9 @@ let
   codexHome = "${config.home.homeDirectory}/.codex";
   inherit (coolheaded.packages.${system}) dejaVu zvecGrep;
   llmAgents = flake.inputs.llm-agents.packages.${system};
-  # nixpkgs publishes Cursor's CLI as cursor-cli; llm-agents.nix calls it cursor-agent.
-  nixpkgsName = {
-    cursor-agent = "cursor-cli";
-  };
-  pick = name: llmAgents.${name} or pkgs.${nixpkgsName.${name} or name};
+  pick = name: llmAgents.${name} or pkgs.${name};
   agentNames = [
     "codegraph"
-    "cursor-agent"
     "fff-mcp"
     "rtk"
     "skills"
