@@ -26,7 +26,9 @@ in
           apply_patch_streaming_events = true;
           current_time_reminder = true;
           memories = true;
+          multi_agent = null;
           multi_agent_v2.max_concurrent_threads_per_session = 512;
+          plugin_hooks = null;
           prevent_idle_sleep = true;
           respect_system_proxy = true;
           runtime_metrics = true;
