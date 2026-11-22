@@ -2,13 +2,15 @@
   config,
   flake,
   lib,
+  modulesPath,
   pkgs,
   ...
 }:
 let
   system = pkgs.stdenv.hostPlatform.system;
   coolheaded = flake.inputs.coolheaded;
-  codexHome = config.home.sessionVariables.CODEX_HOME or "${config.home.homeDirectory}/.codex";
+  codexModule = "${modulesPath}/programs/codex";
+  codexHome = "${config.home.homeDirectory}/.codex";
   inherit (coolheaded.packages.${system}) dejaVu zvecGrep;
   llmAgents = flake.inputs.llm-agents.packages.${system};
   # nixpkgs publishes Cursor's CLI as cursor-cli; llm-agents.nix calls it cursor-agent.
@@ -25,7 +27,28 @@ let
   ];
 in
 {
-  imports = [ coolheaded.homeModules.lazyCodexAi ];
+  disabledModules = [ codexModule ];
+  imports = [
+    coolheaded.homeModules.lazyCodexAi
+    (
+      {
+        config,
+        lib,
+        pkgs,
+        ...
+      }:
+      import codexModule {
+        inherit lib pkgs;
+        config = config // {
+          home = config.home // {
+            preferXdgDirectories = false;
+          };
+        };
+      }
+    )
+  ];
+
+  home.sessionVariables.CODEX_HOME = codexHome;
 
   home.packages = map pick agentNames ++ [
     dejaVu
