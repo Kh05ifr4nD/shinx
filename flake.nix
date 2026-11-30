@@ -5,7 +5,6 @@
       inputs = {
         flakeParts.follows = "";
         gitHooksNix.follows = "";
-        nixpkgs.follows = "nixpkgs";
         pyprojectBuildSystems.follows = "";
         pyprojectNix.follows = "";
         treefmtNix.follows = "";
@@ -43,10 +42,6 @@
     homebrew-core = {
       flake = false;
       url = "github:homebrew/homebrew-core";
-    };
-    homebrew-stablyai-orca = {
-      flake = false;
-      url = "github:stablyai/homebrew-orca";
     };
     llm-agents = {
       inputs = {
@@ -104,11 +99,13 @@
     extra-substituters = [
       "https://mirrors.sjtug.sjtu.edu.cn/nix-channels/store"
       "https://mirror.nju.edu.cn/nix-channels/store"
+      "https://cache-nix.kh05ifr4nd.cc"
       "https://cache.numtide.com"
       "https://cache.thalheim.io"
       "https://nix-community.cachix.org"
     ];
     extra-trusted-public-keys = [
+      "cache-nix.kh05ifr4nd.cc-1:cdH3k6L7Oi9dP2PnSQhSu+VPaI+zEf/2CLiO3db3S7E="
       "cache.thalheim.io-1:R7msbosLEZKrxk/lKxf9BTjOOH7Ax3H0Qj0/6wiHOgc="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
