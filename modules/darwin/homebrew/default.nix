@@ -1,18 +1,12 @@
 {
   config,
   flake,
-  lib,
   pkgs,
   ...
 }:
 let
   inherit (flake.config) user;
-  inherit (flake.inputs)
-    homebrew-brewforge-chinese
-    homebrew-cask
-    homebrew-core
-    homebrew-stablyai-orca
-    ;
+  inherit (flake.inputs) homebrew-brewforge-chinese homebrew-cask homebrew-core;
   homebrewCurlConfig = pkgs.writeText "homebrew-curlrc" ''
     connect-timeout = 12
     retry-all-errors
@@ -24,7 +18,6 @@ let
     HOMEBREW_CURLRC = "${homebrewCurlConfig}";
     HOMEBREW_DOWNLOAD_CONCURRENCY = "4";
   };
-  proxyEnv = import ../../proxy-env.nix { inherit lib; };
 in
 {
   imports = [ flake.inputs.nix-homebrew.darwinModules.nix-homebrew ];
@@ -33,29 +26,23 @@ in
     brews = [ "mas" ];
     caskArgs.input_methoddir = "/Users/${user.name}/Library/Input Methods";
     casks = [
+      "antigravity"
       "brewforge/chinese/gui-for-singbox"
-      "stablyai/orca/orca"
       "chatgpt"
-      # "cog-app"
       "cuadriver"
-      "cursor"
-      "devin-desktop"
       "donut"
       "ghostty"
       "hammerspoon"
       "mos"
-      # "obs"
       "obsidian"
       "orbstack"
       "qq"
       "steam"
       "tencent-meeting"
-      # "utm"
       "visual-studio-code"
       "vlc"
       "wetype"
       "yubico-authenticator"
-      # "zen"
       "zotero"
     ];
     enable = true;
@@ -74,7 +61,7 @@ in
     onActivation = {
       autoUpdate = false;
       cleanup = "zap";
-      extraEnv = proxyEnv // homebrewNetworkEnv;
+      extraEnv = flake.config.proxyEnv // homebrewNetworkEnv;
       upgrade = true;
     };
     taps = builtins.attrNames config.nix-homebrew.taps;
@@ -88,7 +75,6 @@ in
       "brewforge/homebrew-chinese" = homebrew-brewforge-chinese;
       "homebrew/homebrew-cask" = homebrew-cask;
       "homebrew/homebrew-core" = homebrew-core;
-      "stablyai/homebrew-orca" = homebrew-stablyai-orca;
     };
     user = user.name;
   };

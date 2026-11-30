@@ -1,8 +1,6 @@
-{ ... }: {
-  imports = [
-    ./clipboard.nix
-    ./qt.nix
-  ];
+{ pkgs, ... }: {
+  imports = [ ./clipboard.nix ];
 
-  xsession.numlock.enable = true;
+  qt.enable = pkgs.stdenv.hostPlatform.isLinux;
+  xsession.numlock.enable = pkgs.stdenv.hostPlatform.isLinux;
 }

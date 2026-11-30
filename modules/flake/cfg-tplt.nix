@@ -1,5 +1,10 @@
 { lib, ... }: {
   options = {
+    proxyEnv = lib.mkOption {
+      description = "Shared proxy environment for user sessions, Nix and Homebrew.";
+      type = lib.types.attrsOf lib.types.str;
+    };
+
     user = lib.mkOption {
       default = { };
       type = lib.types.submodule {

@@ -11,6 +11,7 @@ let
     .vscode-marketplace-release;
   marketplaceUniversal =
     flake.inputs.nix-vscode-extensions.extensions.${pkgs.stdenv.hostPlatform.system}.vscode-marketplace-universal;
+  supportedExtensions = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform);
 
   sortedAttrs =
     attrs:
@@ -21,7 +22,7 @@ let
       }) (lib.sort (a: b: a < b) (builtins.attrNames attrs))
     );
 
-  commonExtensions =
+  commonExtensions = supportedExtensions (
     with marketplace;
     [
       aaron-bond.better-comments
@@ -56,7 +57,8 @@ let
       yzhang.markdown-all-in-one
       zh9528.file-size
     ]
-    ++ [ marketplaceUniversal.katsute.code-background ];
+    ++ [ marketplaceUniversal.katsute.code-background ]
+  );
 
   baseCommonUserSettings = {
     "[xml]" = {
@@ -66,7 +68,7 @@ let
     "diffEditor.ignoreTrimWhitespace" = false;
     "editor.foldingImportsByDefault" = true;
     "editor.fontFamily" = "\"Maple Mono NF CN\"";
-    "editor.fontWeight" = "600";
+    "editor.fontWeight" = "500";
     "editor.formatOnSave" = true;
     "editor.inlayHints.padding" = true;
     "editor.minimap.renderCharacters" = false;
@@ -82,12 +84,14 @@ let
     "git.autofetch" = true;
     "http.proxySupport" = "on";
     "nix.enableLanguageServer" = true;
-    "nix.serverPath" = "nixd";
+    "nix.serverPath" = lib.getExe pkgs.nixd;
     "nix.serverSettings" = {
-      nixd.formatting.command = [ "nixfmt" ];
+      nixd.formatting.command = [ (lib.getExe pkgs.nixfmt) ];
     };
     "nixEnvSelector.useFlakes" = true;
     "remote.SSH.remotePlatform" = {
+      csv = "linux";
+      sev = "linux";
       sgx = "linux";
       tdx = "linux";
     };
@@ -97,6 +101,8 @@ let
     "terminal.integrated.suggest.enabled" = true;
     "update.mode" = "none";
     "update.showReleaseNotes" = false;
+    "vscode-just.justPath" = lib.getExe pkgs.just;
+    "vscode-just.lspPath" = lib.getExe pkgs.just-lsp;
     "window.zoomLevel" = 1.25;
     "workbench.colorTheme" = "SynthWave '84";
     "workbench.enableExperiments" = false;
@@ -145,8 +151,10 @@ let
   };
 
   texUserSettings = sortedAttrs {
-    "latex-workshop.formatting.latex" = "latexindent";
+    "latex-workshop.formatting.latex" = "tex-fmt";
+    "latex-workshop.formatting.tex-fmt.path" = lib.getExe pkgs.tex-fmt;
     "latex-workshop.view.pdf.viewer" = "tab";
+    "ltex.ltex-ls.path" = "${pkgs.ltex-ls-plus}";
     "workbench.editorAssociations" = {
       "*.pdf" = "latex-workshop-pdf-hook";
       "*.PDF" = "latex-workshop-pdf-hook";
@@ -196,17 +204,18 @@ in
 
     profiles = {
       "C++" = {
-        extensions = commonExtensions ++ cppExtensions;
+        extensions = commonExtensions ++ supportedExtensions cppExtensions;
         userSettings = commonUserSettings;
       };
 
       Rust = {
-        extensions = commonExtensions ++ rustExtensions;
+        extensions = commonExtensions ++ supportedExtensions rustExtensions;
         userSettings = commonUserSettings // rustUserSettings;
       };
 
       TeX = {
-        extensions = commonExtensions ++ texExtensions;
+        extensions =
+          lib.remove marketplace.tomoki1207.pdf commonExtensions ++ supportedExtensions texExtensions;
         userSettings = commonUserSettings // texUserSettings;
       };
 

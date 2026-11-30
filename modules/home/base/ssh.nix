@@ -1,7 +1,9 @@
 { lib, osConfig, ... }:
 let
-  hostName = osConfig.modules.host.name;
-  hostKey = osConfig.sops.secrets."ssh/aa3448Key".path or "~/.ssh/id_ed25519_${hostName}";
+  hostKey =
+    osConfig.sops.secrets."ssh/aa3448Key".path or (
+      if osConfig == null then "~/.ssh/id_ed25519" else "~/.ssh/id_ed25519_${osConfig.modules.host.name}"
+    );
   secretHosts = osConfig.sops.templates."ssh/hosts.conf".path or null;
   knownHostsSettings = {
     GlobalKnownHostsFile = "none";

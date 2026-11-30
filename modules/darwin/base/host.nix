@@ -10,14 +10,9 @@
     };
   };
 
-  config.assertions = [
-    {
-      assertion = config ? modules && config.modules ? host && config.modules.host ? arch;
-      message = "modules.host.arch is required for each Darwin host.";
-    }
-    {
-      assertion = config ? modules && config.modules ? host && config.modules.host ? name;
-      message = "modules.host.name is required for each Darwin host.";
-    }
-  ];
+  config = {
+    networking.hostName = config.modules.host.name;
+    networking.computerName = config.modules.host.name;
+    nixpkgs.hostPlatform = config.modules.host.arch;
+  };
 }

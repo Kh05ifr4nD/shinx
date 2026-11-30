@@ -1,1 +1,0 @@
-_: { qt.enable = true; }

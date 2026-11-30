@@ -7,7 +7,7 @@
 
 let
   inherit (config.modules.host) name;
-  primaryUser = config.system.primaryUser or "meandssh";
+  primaryUser = config.system.primaryUser;
 
   displayPreferences = {
     automaticBrightness = true;

@@ -1,10 +1,10 @@
-{ pkgs, ... }: {
-  home.packages = with pkgs; [
-    wl-clipboard
-    xclip
-    xsel
-  ];
-  qt = {
-    enable = true;
-  };
+{ lib, pkgs, ... }: {
+  home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux (
+    with pkgs;
+    [
+      wl-clipboard
+      xclip
+      xsel
+    ]
+  );
 }

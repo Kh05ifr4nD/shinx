@@ -59,7 +59,7 @@ in
     text = gpgAgentConfig;
   };
 
-  services.gpg-agent = lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) {
+  services.gpg-agent = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     defaultCacheTtl = cacheTtl;
     defaultCacheTtlSsh = cacheTtl;
     enable = true;
@@ -70,14 +70,7 @@ in
     '';
     maxCacheTtl = cacheTtl;
     maxCacheTtlSsh = cacheTtl;
-    pinentry.package = lib.mkDefault (
-      if pkgs.stdenv.hostPlatform.isDarwin then
-        pkgs.pinentry_mac
-      else if (config.services.xserver.enable or false) then
-        pkgs.pinentry-qt
-      else
-        pkgs.pinentry-curses
-    );
+    pinentry.package = lib.mkDefault pkgs.pinentry-curses;
   };
 
   programs.nushell.extraConfig = lib.mkIf config.programs.nushell.enable ''

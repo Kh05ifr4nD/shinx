@@ -41,11 +41,6 @@ let
     home.homeDirectory = lib.mkDefault "/${
       if pkgs.stdenv.hostPlatform.isDarwin then "Users" else "home"
     }/${config.home.username}";
-    home.sessionPath = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
-      "/etc/profiles/per-user/$USER/bin"
-      "/nix/var/nix/profiles/system/sw/bin"
-      "/usr/local/bin"
-    ];
   };
 
   nixSettings.nix.settings.experimental-features = lib.mkDefault [
@@ -86,7 +81,13 @@ let
   mkHomeConfiguration =
     pkgs: mod:
     inputs.home-manager.lib.homeManagerConfiguration {
-      inherit pkgs;
+      pkgs = import inputs.nixpkgs {
+        inherit (pkgs.stdenv.hostPlatform) system;
+        config = pkgs.config // {
+          allowUnfree = true;
+        };
+        inherit (pkgs) overlays;
+      };
       extraSpecialArgs = specialArgs;
       modules = [
         homeModuleCommon

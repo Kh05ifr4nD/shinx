@@ -7,11 +7,17 @@
 }:
 let
   inherit (flake.config) user;
+  installer = (pkgs.callPackage flake.inputs.sops-nix { }).sops-install-secrets;
 in
 {
   imports = [ flake.inputs.sops-nix.darwinModules.sops ];
 
   sops = {
+    package = pkgs.writeShellScriptBin "sops-install-secrets" ''
+      exec /usr/bin/lockf -k /var/run/shinx-sops-install.lock \
+        ${installer}/bin/sops-install-secrets "$@"
+    '';
+    validationPackage = installer;
     age = {
       generateKey = false;
       keyFile = "${config.home-manager.users.${user.name}.xdg.configHome}/sops/age/keys.txt";

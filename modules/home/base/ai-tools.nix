@@ -9,17 +9,29 @@
 let
   system = pkgs.stdenv.hostPlatform.system;
   coolheaded = flake.inputs.coolheaded;
+  coolheadedPackages = coolheaded.packages.${system};
   codexModule = "${modulesPath}/programs/codex";
   codexHome = "${config.home.homeDirectory}/.codex";
-  inherit (coolheaded.packages.${system}) dejaVu zvecGrep;
+  inherit (coolheadedPackages) zvecGrep;
+  hasSafariMcp = coolheadedPackages ? safariMcp;
   llmAgents = flake.inputs.llm-agents.packages.${system};
   pick = name: llmAgents.${name} or pkgs.${name};
   agentNames = [
     "codegraph"
+    "deja-vu"
     "fff-mcp"
     "rtk"
     "skills"
   ];
+  telemetryOptOutEnv = {
+    BROWSER_USE_DISABLE_AMBIENT_NETWORK = "1";
+    DO_NOT_TRACK = "1";
+    NODE_REPL_DISABLE_ANALYTICS = "1";
+    OMO_CODEX_DISABLE_POSTHOG = "1";
+    OMO_DISABLE_POSTHOG = "1";
+    OMO_SEND_ANONYMOUS_TELEMETRY = "0";
+    SPARKLE_UPDATE_INTERVAL_MINUTES = "0";
+  };
 in
 {
   disabledModules = [ codexModule ];
@@ -43,13 +55,40 @@ in
     )
   ];
 
-  home.sessionVariables.CODEX_HOME = codexHome;
+  home.sessionVariables = {
+    CODEX_HOME = codexHome;
+  }
+  // telemetryOptOutEnv;
 
-  home.packages = map pick agentNames ++ [
-    dejaVu
-    pkgs.paseo
-    zvecGrep
-  ];
+  launchd.agents.codex-telemetry-opt-out = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    enable = true;
+    config = {
+      ProgramArguments = [
+        "/bin/sh"
+        "-c"
+        (lib.concatStringsSep "; " (
+          lib.mapAttrsToList (
+            name: value: "/bin/launchctl setenv ${lib.escapeShellArg name} ${lib.escapeShellArg value}"
+          ) telemetryOptOutEnv
+        ))
+      ];
+      RunAtLoad = true;
+    };
+  };
+
+  targets.darwin.defaults = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    "com.openai.codex" = {
+      SUAutomaticallyUpdate = false;
+      SUEnableAutomaticChecks = false;
+    };
+    "com.openai.sky.CUAService" = {
+      SUAutomaticallyUpdate = false;
+      SUEnableAutomaticChecks = false;
+    };
+  };
+
+  home.packages =
+    map pick agentNames ++ [ zvecGrep ] ++ lib.optionals hasSafariMcp [ coolheadedPackages.safariMcp ];
 
   programs = {
     codex = {
@@ -59,11 +98,14 @@ in
         analytics.enabled = false;
         approval_policy = "never";
         approvals_reviewer = "auto_review";
+        apps.asdk_app_6b04ee6c70188191b8285e2005e158c3.enabled = false;
         check_for_update_on_startup = false;
         features = {
           apply_patch_streaming_events = true;
+          chronicle = false;
           current_time_reminder = true;
-          memories = true;
+          memories = false;
+          multi_agent_v2.enabled = true;
           multi_agent_v2.max_concurrent_threads_per_session = 8;
           prevent_idle_sleep = true;
           respect_system_proxy = true;
@@ -80,40 +122,44 @@ in
               "--mcp"
             ];
             command = "codegraph";
-            startup_timeout_sec = 8;
           };
-          deja = {
+          dejaVu = {
             args = [ "mcp" ];
-            command = lib.getExe dejaVu;
+            command = "deja";
           };
           fff = {
             command = "fff-mcp";
-            startup_timeout_sec = 8;
           };
           zvecGrep = {
             args = [
               "--server"
               "--stdio"
             ];
-            command = lib.getExe zvecGrep;
+            command = "zg";
           };
         }
-        // lib.optionalAttrs (system == "aarch64-darwin") {
-          safari-background = {
-            args = [ ];
-            command = lib.getExe coolheaded.packages.${system}.safariMcp;
+        // lib.optionalAttrs hasSafariMcp {
+          safariMcp = {
+            command = "safari-mcp";
+            env.SAFARI_MCP_ALLOW_USER_TABS = "1";
           };
         };
         memories = {
+          disable_on_external_context = true;
+          generate_memories = false;
           max_raw_memories_for_consolidation = 32;
+          use_memories = false;
         };
         model_auto_compact_token_limit = 425984;
         model_context_window = 458752;
-        model_reasoning_effort = "medium";
-        model_reasoning_summary = "auto";
-        model_verbosity = "medium";
+        model_reasoning_effort = "high";
         otel = {
+          exporter = "none";
+          log_agent_responses = false;
+          log_guardian_assessments = false;
+          log_user_prompt = false;
           metrics_exporter = "none";
+          trace_exporter = "none";
         };
         sandbox_mode = "danger-full-access";
         shell_environment_policy = {

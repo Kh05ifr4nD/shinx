@@ -1,5 +1,6 @@
 { controllerSecret, serverCidr }:
 let
+  tailnetDomain = "tailcb0f5f.ts.net";
   group = id: tag: outbounds: {
     inherit id tag outbounds;
     type = "selector";
@@ -175,17 +176,7 @@ let
           };
         in
         [
-          (group "outbound-select" "🚀 节点选择" [
-            (builtin "outbound-urltest" "🎈 自动选择")
-            subscriptionRef
-          ])
-          (
-            (group "outbound-urltest" "🎈 自动选择" [ subscriptionRef ])
-            // {
-              type = "urltest";
-              url = "https://www.gstatic.com/generate_204";
-            }
-          )
+          (group "outbound-select" "🚀 节点选择" [ subscriptionRef ])
           (group "outbound-direct" "🎯 全球直连" [
             (builtin "direct" "direct")
             (builtin "block" "block")
@@ -200,7 +191,6 @@ let
           ])
           (group "outbound-global" "GLOBAL" [
             (builtin "outbound-select" "🚀 节点选择")
-            (builtin "outbound-urltest" "🎈 自动选择")
             (builtin "outbound-direct" "🎯 全球直连")
             (builtin "outbound-block" "🛑 全球拦截")
             (builtin "outbound-fallback" "🐟 漏网之鱼")
@@ -220,9 +210,11 @@ let
           (routeRule "icmp-direct" "network" "icmp" "outbound-direct")
           (routeRule "block-quic" "protocol" "quic" "outbound-block")
           (routeRule "block-ads" "rule_set" "geosite-ads" "outbound-block")
+          (routeRule "block-openai-sentry" "domain" "o33249.ingest.us.sentry.io" "outbound-block")
+          (routeRule "block-statsig-exception" "domain_suffix" "statsigapi.net" "outbound-block")
           (routeRule "private-domains-direct" "rule_set" "geosite-private" "outbound-direct")
           (routeRule "apple-cn-direct" "rule_set" "geosite-apple-cn" "outbound-direct")
-          # Resolve proxy CONNECT hostnames before the direct outbound's remote resolver.
+          # Resolve SJTU video explicitly before selecting its direct route.
           (
             (routeRule "sjtu-video-resolve" "domain" "live.sjtu.edu.cn" "")
             // {
@@ -259,11 +251,16 @@ let
         servers = [
           ((dnsServer "dns-bootstrap" "https" "223.5.5.5" "443" "") // { path = "/dns-query"; })
           (dnsServer "dns-remote" "tls" "8.8.8.8" "853" "outbound-select")
+          (dnsServer "dns-tailnet" "udp" "100.100.100.100" "53" "")
         ];
-        # Keep SJTU video on domestic CDN nodes; other application DNS uses the proxy.
+        # Resolve domestic traffic on domestic CDN nodes, including direct CONNECT requests.
         rules = [
           (dnsRule "InsertionPoint" "InsertionPoint" "" "")
+          (dnsRule "tailnet-dns" "domain_suffix" tailnetDomain "dns-tailnet")
           (dnsRule "sjtu-video-dns" "domain" "live.sjtu.edu.cn" "dns-bootstrap")
+          (dnsRule "private-domains-dns" "rule_set" "geosite-private" "dns-bootstrap")
+          (dnsRule "apple-cn-dns" "rule_set" "geosite-apple-cn" "dns-bootstrap")
+          (dnsRule "cn-domains-dns" "rule_set" "geosite-cn" "dns-bootstrap")
         ];
         disable_cache = false;
         disable_expire = false;
@@ -282,8 +279,18 @@ let
       script.code = ''
         const onGenerate = async (config) => {
           for (const outbound of config.outbounds) {
-            if (outbound.type === "direct") outbound.domain_resolver = "dns-remote";
+            if (outbound.type === "direct") outbound.domain_resolver = "dns-bootstrap";
           }
+          // Use macOS routes for MagicDNS and tailnet connections. The utun index can change.
+          config.dns.servers.find(s => s.tag === "dns-tailnet").inet4_bind_address = "0.0.0.0";
+          config.outbounds.push({
+            type: "direct", tag: "tailnet-direct", domain_resolver: "dns-tailnet",
+            inet4_bind_address: "0.0.0.0", inet6_bind_address: "::"
+          });
+          // An explicit proxy can receive the hostname before the client resolves it.
+          config.route.rules.unshift({
+            domain_suffix: "${tailnetDomain}", action: "route", outbound: "tailnet-direct"
+          });
           return config;
         };
       '';

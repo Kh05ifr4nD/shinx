@@ -85,8 +85,6 @@ let
   };
 in
 {
-  imports = [ ./guard.nix ];
-
   system.build.guiForSingBoxSync = syncState;
 
   networking = {

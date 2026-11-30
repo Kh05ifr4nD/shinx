@@ -2,6 +2,8 @@
   home.packages = with pkgs; [
     beets
     cue
+    just
+    just-lsp
     nixd
     nixfmt
     yq-go

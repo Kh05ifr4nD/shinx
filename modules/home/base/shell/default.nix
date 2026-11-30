@@ -1,28 +1,22 @@
 {
   config,
-  flake,
   lib,
   pkgs,
   ...
 }:
 let
-  proxyEnv = import (flake.inputs.self + /modules/proxy-env.nix) { inherit lib; };
-  darwinPath = [
-    "${config.home.homeDirectory}/.nix-profile/bin"
-    "${config.home.profileDirectory}/bin"
-    "/run/current-system/sw/bin"
-    "/nix/var/nix/profiles/default/bin"
-    "/opt/homebrew/bin"
-    "/opt/homebrew/sbin"
-    "/usr/local/bin"
-    "/usr/bin"
-    "/bin"
-    "/usr/sbin"
-    "/sbin"
-  ];
+  xdgEnvironment = {
+    XDG_CACHE_HOME = config.xdg.cacheHome;
+    XDG_CONFIG_HOME = config.xdg.configHome;
+    XDG_DATA_HOME = config.xdg.dataHome;
+    XDG_STATE_HOME = config.xdg.stateHome;
+  };
 in
 {
-  home.sessionVariables = proxyEnv;
+  home.sessionPath = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin [
+    "/opt/homebrew/bin"
+    "/opt/homebrew/sbin"
+  ];
 
   programs = {
     atuin = {
@@ -34,15 +28,27 @@ in
       enableNushellIntegration = true;
     };
     nushell = {
-      configFile.source = ./nushell/config.nu;
       enable = true;
-      envFile.source = ./nushell/env.nu;
-      environmentVariables = proxyEnv;
-      extraEnv = lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-        $env.PATH = ${lib.hm.nushell.toNushell { } darwinPath}
-      '';
+      settings.show_banner = false;
+      package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+        pkgs.symlinkJoin {
+          name = "nushell-session-${pkgs.nushell.version}";
+          paths = [ pkgs.nushell ];
+          nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
+          postBuild = ''
+            wrapProgram $out/bin/nu ${
+              lib.concatStringsSep " " (
+                lib.mapAttrsToList (name: value: "--set ${name} ${lib.escapeShellArg value}") xdgEnvironment
+              )
+            }
+          '';
+          inherit (pkgs.nushell) meta;
+          passthru = pkgs.nushell.passthru // {
+            unwrapped = pkgs.nushell;
+          };
+        }
+      );
       loadSessionVariables = true;
-      loginFile.source = ./nushell/login.nu;
       shellAliases = {
         cd = "z";
         j = "just";
