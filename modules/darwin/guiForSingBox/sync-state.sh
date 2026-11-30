@@ -14,20 +14,20 @@ stage=$(mktemp -d "$data_dir/.nix-sync.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 
 read_json() {
-  if [ -f "$1" ]; then
-    yq -o=json '.' "$1"
-  else
-    printf '%s\n' "$2"
-  fi
+	if [ -f "$1" ]; then
+		yq -o=json '.' "$1"
+	else
+		printf '%s\n' "$2"
+	fi
 }
 
 jq -e 'type == "array" and length == 2' "$profiles_seed" >/dev/null
 cp "$profiles_seed" "$stage/profiles.yaml"
 cp "$acebgp_seed" "$stage/acebgp.json"
 if [ -f "$data_dir/subscribes/ikuuu.json" ]; then
-  cp -L "$data_dir/subscribes/ikuuu.json" "$stage/ikuuu.json"
+	cp -L "$data_dir/subscribes/ikuuu.json" "$stage/ikuuu.json"
 else
-  cp "$ikuuu_seed" "$stage/ikuuu.json"
+	cp "$ikuuu_seed" "$stage/ikuuu.json"
 fi
 jq -e 'type == "array"' "$stage/acebgp.json" "$stage/ikuuu.json" >/dev/null
 
@@ -42,7 +42,7 @@ jq --slurpfile profiles "$stage/profiles.yaml" -s '
 
 read_json "$data_dir/subscribes.yaml" '[]' >"$stage/subscriptions-old.json"
 jq --slurpfile old "$stage/subscriptions-old.json" \
-  --slurpfile acebgp "$stage/acebgp.json" --slurpfile ikuuu "$stage/ikuuu.json" '
+	--slurpfile acebgp "$stage/acebgp.json" --slurpfile ikuuu "$stage/ikuuu.json" '
   def new_id:
     {ID_gfq3ngy9: "subscription-ikuuu", ID_acebgp001: "subscription-acebgp"}[.] // .;
   [ .[] as $declared
@@ -61,17 +61,17 @@ jq --slurpfile old "$stage/subscriptions-old.json" \
 
 backup_dir="$data_dir/.nix-backups/$(date -u +%Y%m%dT%H%M%SZ)-$$"
 replace_file() {
-  local source=$1 target=$2 relative=$3
-  if [ -f "$target" ] && [ ! -L "$target" ] && cmp -s "$source" "$target"; then
-    return
-  fi
-  if [ -f "$target" ]; then
-    mkdir -p "$backup_dir/$(dirname "$relative")"
-    cp -pL "$target" "$backup_dir/$relative"
-    chmod 600 "$backup_dir/$relative"
-  fi
-  chmod 600 "$source"
-  mv -f "$source" "$target"
+	local source=$1 target=$2 relative=$3
+	if [ -f "$target" ] && [ ! -L "$target" ] && cmp -s "$source" "$target"; then
+		return
+	fi
+	if [ -f "$target" ]; then
+		mkdir -p "$backup_dir/$(dirname "$relative")"
+		cp -pL "$target" "$backup_dir/$relative"
+		chmod 600 "$backup_dir/$relative"
+	fi
+	chmod 600 "$source"
+	mv -f "$source" "$target"
 }
 
 replace_file "$stage/profiles.yaml" "$data_dir/profiles.yaml" profiles.yaml
@@ -82,8 +82,8 @@ replace_file "$stage/user.yaml" "$data_dir/user.yaml" user.yaml
 
 # Older generations linked the generated core configuration into SOPS as well.
 if [ -L "$data_dir/sing-box/config.json" ] && [ -f "$data_dir/sing-box/config.json" ]; then
-  cp -L "$data_dir/sing-box/config.json" "$stage/config.json"
-  replace_file "$stage/config.json" "$data_dir/sing-box/config.json" sing-box/config.json
+	cp -L "$data_dir/sing-box/config.json" "$stage/config.json"
+	replace_file "$stage/config.json" "$data_dir/sing-box/config.json" sing-box/config.json
 elif [ -L "$data_dir/sing-box/config.json" ]; then
-  rm "$data_dir/sing-box/config.json"
+	rm "$data_dir/sing-box/config.json"
 fi
