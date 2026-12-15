@@ -1,0 +1,95 @@
+addGroupToMenu: false
+addPluginToMenu: false
+autoRestartKernel: true
+autoSetSystemDNS: false
+autoSetSystemProxy: true
+autoStartKernel: true
+closeKernelOnExit: true
+color: default
+connections:
+  order:
+    - metadata.type
+    - metadata.processPath
+    - metadata.host
+    - metadata.sourceIP
+    - metadata.destinationIP
+    - rule
+    - chains
+    - up
+    - down
+    - upload
+    - download
+    - start
+  visibility:
+    chains: true
+    down: true
+    download: true
+    metadata.destinationIP: false
+    metadata.host: true
+    metadata.processPath: false
+    metadata.sourceIP: false
+    metadata.type: true
+    rule: true
+    start: true
+    up: true
+    upload: true
+contentProtection: false
+customProxy: ""
+debugBorder: false
+debugNoAnimation: false
+debugNoRounded: false
+debugOutline: false
+debugUsePointer: true
+exitOnClose: false
+fontFamily: system-ui, "Microsoft YaHei UI", "Source Han Sans CN", "Twemoji Mozilla", sans-serif
+githubDownloadAcceleration: false
+githubDownloadMirror: ""
+kernel:
+  autoClose: true
+  branch: alpha
+  cardColumns: 5
+  cardMode: true
+  concurrencyLimit: 20
+  controllerCloseMode: all
+  controllerSensitivity: 2
+  profile: profile-acebgp-tun
+  realMemoryUsage: true
+  sortByDelay: false
+  testTimeout: 5000
+  testUrl: https://www.gstatic.com/generate_204
+  unAvailable: true
+lang: zh
+multipleInstance: false
+pages:
+  - Overview
+  - Profiles
+  - Subscriptions
+  - Plugins
+plugins:
+  sources:
+    - enable: true
+      name: General
+      url: https://raw.githubusercontent.com/GUI-for-Cores/Plugin-Hub/main/plugins/generic.json
+    - enable: true
+      name: GUI.for.SingBox
+      url: https://raw.githubusercontent.com/GUI-for-Cores/Plugin-Hub/main/plugins/gfs.json
+pluginSettings: {}
+pluginsView: grid
+primaryColor: "#000"
+profilesView: grid
+proxyBypassList: "*.local;169.254/16;fd7a:115c:a1e0::/48;*.apple.com;*.icloud.com;*.apple-cloudkit.com;*.cdn-apple.com"
+requestProxyMode: system
+rollingRelease: false
+rulesetsView: grid
+scheduledtasksView: grid
+secondaryColor: "#545454"
+startupDelay: 0
+subscribesView: grid
+systemDefaultDNS: ""
+systemProxyDNS: ""
+systemProxyServices:
+  - Wi-Fi
+theme: auto
+userAgent: ""
+webviewGpuPolicy: 1
+windowStartState: 0

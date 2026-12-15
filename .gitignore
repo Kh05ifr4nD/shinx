@@ -1,0 +1,15 @@
+**/*.log
+*.agekey
+*.key
+.DS_Store
+/.devenv/
+/.direnv/
+/.env
+/.env.*
+/.idea/
+/.omo/
+/.pre-commit-config.yaml
+/.zvec-grep/
+
+result
+result-*

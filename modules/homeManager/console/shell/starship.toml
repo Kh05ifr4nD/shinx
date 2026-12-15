@@ -1,0 +1,74 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+# add_newline = true
+continuation_prompt = "▶▶ "
+format = """
+[╭─](purple) $os[<](bold red)$shlvl$username$hostname[>](bold red) $battery $memory_usage $all[╰─](purple) $time $directory $character
+"""
+
+[battery]
+format = "[$symbol$percentage]($style)"
+
+[[battery.display]]
+style = "red"
+threshold = 20
+
+[[battery.display]]
+style = "yellow"
+threshold = 50
+
+[[battery.display]]
+style = "green"
+threshold = 100
+
+[character]
+error_symbol = "[✗](bold blink red)"
+success_symbol = "[~>](bold blink green)"
+
+[directory]
+format = '\[[$path]($style)[$read_only]($read_only_style)\]'
+truncate_to_repo = true
+truncation_length = 10
+
+[hostname]
+disabled = false
+format = "[@](bold blink purple)[$hostname](bold yellow)"
+ssh_only = false
+trim_at = "."
+
+[memory_usage]
+disabled = false
+format = "$symbol [${ram_pct}(|${swap_pct})]($style)"
+style = "dimmed bright-cyan"
+symbol = "💿"
+threshold = -1
+
+[nix_shell]
+symbol = "❄️ "
+
+[os]
+disabled = false
+format = "[$symbol](purple)"
+
+[shlvl]
+disabled = false
+symbol = "↕"
+threshold = 2
+
+[sudo]
+disabled = false
+style = "bold green"
+symbol = "👩‍💻 "
+
+[time]
+disabled = false
+format = "[🕙 $time]($style)"
+style = "#FFA500"
+time_format = "%T"
+
+[username]
+disabled = false
+format = "[$user]($style)"
+show_always = true
+style_root = "red bold"
+style_user = "green bold"

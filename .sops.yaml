@@ -1,0 +1,13 @@
+keys:
+  - &acebgp B6AAC47191EDF1BB3FF8FB1844DA98603C40C2DC
+  - &appleA3448 A6357AE2763AD0531D2157E4AE1CDD620D453CDF
+  - &recovery D1C1CDA336A8E4F0EB9957DCD445CFF50D612733
+  - &yubikey 66DED958A2B617C7BFD40696FE66A9C174019B39
+
+creation_rules:
+  - path_regex: ^secrets/acebgp\.yaml$
+    key_groups:
+      - pgp: [*acebgp, *yubikey, *recovery]
+  - path_regex: ^secrets/appleA3448\.yaml$
+    key_groups:
+      - pgp: [*appleA3448, *yubikey, *recovery]

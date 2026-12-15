@@ -1,0 +1,19 @@
+--- a/tun_darwin.go
++++ b/tun_darwin.go
+@@ -11 +11,2 @@ import (
+-	"io"
++	"io"
++	"log"
+@@ -134 +135,11 @@ func CreateTUN(name string, mtu int, _ ...Option) (Device, error) {
+-	err = unix.SetNonblock(fd, true)
++	const receiveBuffer = 8 << 20
++	if err := unix.SetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_RCVBUF, receiveBuffer); err != nil {
++		log.Printf("utun: setsockopt(SO_RCVBUF=%d): %v", receiveBuffer, err)
++	}
++	if size, err := unix.GetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_RCVBUF); err != nil {
++		log.Printf("utun: getsockopt(SO_RCVBUF): %v", err)
++	} else {
++		log.Printf("utun: SO_RCVBUF=%d bytes", size)
++	}
++
++	err = unix.SetNonblock(fd, true)

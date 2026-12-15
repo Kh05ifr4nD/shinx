@@ -1,0 +1,41 @@
+#:schema https://yazi-rs.github.io/schemas/yazi.json
+
+[input]
+cursor_blink = true
+
+[mgr]
+linemode = "size"
+mouse_events = ["click", "drag", "scroll", "touch"]
+ratio = [1, 4, 3]
+scrolloff = 5
+show_hidden = true
+show_symlink = true
+sort_by = "alphabetical"
+sort_dir_first = true
+sort_fallback = "alphabetical"
+sort_reverse = false
+sort_sensitive = true
+sort_translit = false
+
+[preview]
+cache_dir = ""
+image_delay = 30
+image_filter = "triangle"
+image_quality = 75
+max_height = 900
+max_width = 600
+tab_size = 2
+ueberzug_offset = [0, 0, 0, 0]
+ueberzug_scale = 1
+wrap = "yes"
+
+[tasks]
+bizarre_retry = 3
+fetch_workers = 5
+file_workers = 3
+image_alloc = 536870912
+image_bound = [10000, 10000]
+plugin_workers = 5
+preload_workers = 2
+process_workers = 5
+suppress_preload = false
